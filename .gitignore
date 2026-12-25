@@ -1,0 +1,22 @@
+# model files are too big for GitHub
+*.gguf
+
+# videos go in Google Drive
+*.mp4
+
+# logs and temporary files
+*.log
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+
+# passwords and tokens
+.env
+
+# PDFs stay on our computers, except the final report and poster
+*.pdf
+!report/**/*.pdf
+!poster/*.pdf
+
+# personal AI notes (the shared rules are in AGENTS.md)
+CLAUDE.md
