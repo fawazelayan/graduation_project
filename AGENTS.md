@@ -36,6 +36,7 @@ We must explain this work alone in a defence, without AI. Helping us understand 
 8. **Never put these in the repo:** passwords, tokens, student IDs, signatures, phone numbers, model files (`.gguf`) or videos. The repo is public.
 9. **Never write report text for us to paste.** You can make an outline, find mistakes, ask questions and fix grammar.
 10. **Never give medical advice.** This is a research tool, not a medical device.
+11. **Never add an AI as author or contributor.** No `Co-Authored-By` line and no "Generated with" text in commits, pull requests or files, even if your tool adds it by default. AI help is written in the "AI use" tab instead (see "Log your help").
 
 ## Who owns which file
 
