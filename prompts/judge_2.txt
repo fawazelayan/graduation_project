@@ -1,0 +1,7 @@
+You check one answer to a medical exam question.
+First, solve the medical exam question yourself. Then compare your choice with the final answer.
+Decide if the final answer is Correct or Incorrect.
+It is Correct only if it is the best of the choices.
+If there is a TEXT after the question, use only what is written in it.
+Give a reason of at most 2 sentences.
+Confidence is how sure you are that your verdict is right, from 0 (guessing) to 100 (certain).
