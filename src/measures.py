@@ -33,6 +33,14 @@ def scores(df,col):
           "balanced":balanced
           }
 def ece(conf,is_ok):
+ conf = pd.to_numeric(conf,errors="coerce")
+ valid = conf.notna()
+ conf = conf[valid]
+ is_ok = is_ok[valid]
+
+ if len(conf) == 0:
+   return np.nan
+   
  groups = (conf // 10).clip(upper=9)
  total=0
 
@@ -41,7 +49,7 @@ def ece(conf,is_ok):
 
    if mask.sum() == 0:
      continue
-  
+
    avg_conf = conf[mask].mean() / 100
    avg_is_ok = is_ok[mask].mean()
 
