@@ -8,8 +8,9 @@ Read this file before you answer. If a request goes against it, say so and ask.
 - Title: "Can we trust an AI judge for medical answers?" Graduation Project 1 (research), JUST, Jordan.
 - We test how far free AI judges can be trusted to mark medical answers right or wrong, and whether a vote of three judges is better than one.
 - Flow: 50 questions to choose models and prompt, then 200 other questions for the test. 2 answer models give 400 answers, and 3 judges give 1,200 verdicts.
-- Team: Fawaz (data, prompts, answers, repo, report file, minutes), Taimaa (models, judges, method), Abdalrahman (marking, results, video, poster).
-- Each of us has a plan PDF with numbered steps and handoffs (H1 to H21). If this file and the plan disagree, stop and ask.
+- Team: Fawaz (data, prompts, answers, repo, report file, poster), Taimaa (models, judges, method, minutes), Abdalrahman (marking, results, video).
+- Experiments are called E1 to E8. E1 (one judge or a vote) and E2 (confidence) are in GP1. E3 to E8 are planned for GP2.
+- Each of us has a plan PDF (version 6, 31 December 2026) with numbered steps and handoffs (H1 to H21). If this file and the plan disagree, stop and ask.
 
 ## How to help us: teach first
 
@@ -43,21 +44,24 @@ We must explain this work alone in a defence, without AI. Helping us understand 
 | File or folder | Owner |
 |---|---|
 | `README.md`, `AGENTS.md`, `.gitignore`, `LICENSE` | Fawaz |
-| `data/`, `prompts/`, `docs/decisions.md`, `docs/minutes.md` | Fawaz |
+| `data/`, `prompts/`, `docs/decisions.md`, `poster/` | Fawaz |
+| `docs/minutes.md` | Taimaa |
 | `notebooks/01_data.ipynb`, `notebooks/03_answers.ipynb` | Fawaz |
-| `results/*/answers_*.csv`, `report/` (except `report/figures/`) | Fawaz |
+| `results/*/answers_*.csv`, `report/` (except the files that this table gives to others) | Fawaz |
+| `report/latex/sections/`, `report/latex/refs/` | One owner for each file. The first line of the file says who. |
 | `requirements.txt`, `src/llm.py`, `src/models.json` | Taimaa |
 | `notebooks/02_models.ipynb`, `notebooks/04_judges.ipynb` | Taimaa |
 | `results/*/verdicts_*.csv`, `report/figures/` | Taimaa |
 | `src/measures.py`, `notebooks/05_results.ipynb` | Abdalrahman |
-| `results/*/marked.csv`, `results/choose/choose_table.csv` | Abdalrahman |
-| `results/test/measures*.csv`, `results/figures/`, `poster/` | Abdalrahman |
+| `results/*/marked.csv`, `results/choose/answer_models.csv`, `results/choose/choose_table.csv` | Abdalrahman |
+| `results/test/measures*.csv`, `results/figures/` | Abdalrahman |
 
 **Frozen files**
 
 - `data/raw/`: never edited.
-- `data/questions.csv`: after 25 December 2026, 18:00.
-- `prompts/` and `src/models.json`: after 27 December 2026, 22:00. The Muse version can still change until 28 December, 14:00.
+- `data/questions.csv`: after 31 December 2026, 18:00. This is the new version, chosen from the full official sets.
+- `prompts/answer.txt`, `prompts/judge_1.txt`, `prompts/judge_2.txt`: from now on. They are already used.
+- `prompts/judge_final.txt`, `src/models.json` and the list of final judges: after 1 January 2027, 21:00.
 
 ## Files and columns
 
@@ -72,18 +76,22 @@ We must explain this work alone in a defence, without AI. Helping us understand 
 - `source`: `medqa` or `pubmedqa`. `set`: `choose` (50) or `test` (200).
 - `choices`: JSON text. MedQA has A to D. PubMedQA is always A yes, B no, C maybe.
 - `answer_id`: `id` + `_` + answer model, for example `M001_granite`.
-- `writer` and `judge`: `granite`, `qwen`, `ling` or `muse`, lowercase. If we also test Muse 1.0 on the 50 questions, its name is `muse10`, so it doesn't replace the 1.5 file.
+- `writer` and `judge`: `granite`, `qwen`, `ling` or `muse`, lowercase.
 - `verdict`: exactly `Correct` or `Incorrect`. Empty if the judge gave none.
 - `confidence`: 0 to 100, how sure the judge is of its own verdict.
+- An empty answer counts as wrong. Count empty answers, and never fix one by hand.
 - Read every CSV with `pd.read_csv(path, keep_default_na=False)`. Then turn `confidence` and `seconds` into numbers with `pd.to_numeric(..., errors="coerce")`.
 
 ## Fixed settings
 
-- Models: Muse Glimmer 1.5 30B (judge, if it passes our test; if not, 1.0), Granite 4.2 8B and Qwen3.5 9B (judge and answer model), Ling 3.0 Tiny (backup for Qwen). All are 4-bit files.
+- Dataset: MedQA is chosen at random with seed 42 from the full official sets: 25 of 1,272 (validation) and 100 of 1,273 (test). PubMedQA: 25 from outside the official test and 100 from the official test, with the same mix of yes, no and maybe.
+- Answer models: Granite 4.2 8B, Qwen3.5 9B and Ling 3.0 Tiny answer the 50 choosing questions. The two that pass our rule answer the 200 test questions. We expect Qwen and Ling.
+- Judges: Muse Glimmer 1.5 30B, Granite, Qwen and Ling are tested on the choosing set. The best 3 by balanced score become the judges. Muse must also pass its three rules. We add no other models.
+- All models are 4-bit files.
 - Program: llama.cpp, build 13499, on Colab or Kaggle. Exact files and flags are in `src/models.json`.
 - Temperature 0, seed 42. Answer models: reasoning off, 400 tokens. Judges: short reasoning, limit 1,024 tokens, 1,600 tokens in total.
 - Output is forced with a JSON schema. Judges give `reason`, `verdict`, `confidence`, in this order.
-- Always start with 3 rows, read them, then run all. Save every 20 rows and skip rows that are already done.
+- Always start with 3 rows, read them, then run all. Save every 20 rows and skip rows that are already done. Before a new run with new questions, rename the old result folder in Google Drive, or the code keeps the old rows.
 
 ## How we measure
 
@@ -95,6 +103,7 @@ We must explain this work alone in a defence, without AI. Helping us understand 
 - **Empty verdicts:** count and report them. An empty verdict counts as a mistake of that judge and is left out of ECE. For the vote, use the other two if they agree. If they don't, the vote counts as wrong.
 - **ECE:** 10 confidence groups, 0 to 9 up to 90 to 100.
 - **95% range:** bootstrap, 1,000 rounds, seed 42. Pick question ids, not answers, and keep both answers of a picked question.
+- The order for choosing: first the answer models, then the prompt (higher average balanced score), then the best 3 judges with that prompt.
 - The best single judge is chosen on the 50 questions, before we see the test results.
 
 ## Git
@@ -102,7 +111,7 @@ We must explain this work alone in a defence, without AI. Helping us understand 
 1. `git checkout main`, then `git pull`.
 2. `git checkout -b name/work`, for example `fawaz/data` or `abd/measures`.
 3. Change only your own files. Run `git status`.
-4. `git add` each file by name. Commit message: `area: what changed`, for example `data: remove picture questions`.
+4. `git add` each file by name. Commit message: `area: what changed`, for example `data: new 250 questions`.
 5. `git push -u origin name/work`, then open a pull request into `main`.
 6. Checkers: Abdalrahman checks Fawaz, Fawaz checks Taimaa, Taimaa checks Abdalrahman.
 7. Merge with **Create a merge commit**, so every commit stays visible. Then delete the branch.
