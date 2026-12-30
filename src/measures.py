@@ -40,7 +40,7 @@ def ece(conf,is_ok):
 
  if len(conf) == 0:
    return np.nan
-   
+
  groups = (conf // 10).clip(upper=9)
  total=0
 
@@ -60,3 +60,18 @@ def ece(conf,is_ok):
    total+=weighted_difference
 
  return total
+def boot_range(df,func,n=1000,seed=42):
+  rng = np.random.default_rng(seed)
+  ids = df["id"].unique()
+  groups = {}
+  out=[]
+
+  for question_id,rows in df.groupby("id"):
+   groups[question_id] = rows
+
+  for _ in range(n):
+    pick = rng.choice(ids,size=len(ids),replace=True)
+    sample = pd.concat([groups[question_id] for question_id in pick])
+    out.append(func(sample))
+
+  return np.percentile(out,[2.5,97.5])
