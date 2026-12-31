@@ -1,0 +1,4 @@
+writer,medqa,pubmedqa,total_right,empty_answers
+granite,11,13,24,2
+ling,15,17,32,0
+qwen,22,15,37,0
