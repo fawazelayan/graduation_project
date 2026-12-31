@@ -8,8 +8,8 @@ def add_truth(df):
 
   return df
 
-def majority(row):
-  votes = [row["muse"],row["granite"],row["qwen"]]
+def majority(row,judges):
+  votes = [row[j] for j in judges]
 
   if votes.count("Correct") >= 2:
     return "Correct"
